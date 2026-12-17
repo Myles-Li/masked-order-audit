@@ -1,0 +1,15 @@
+Abstract table matched the order lists.
+Lookahead example, in units of local KL: 0.5, 0.75, 1.0
+500 graph and interface checks passed. Deleted-test witnesses passed.
+n=6 h=1 anchor=0 scale=1000 W=3 KL=0.10499416/0.03499805 TV=0.21650092/0.07737756 gap=2.78e-05 fp16-ties=17/20
+n=6 h=1 anchor=1 scale=1000 W=2 KL=0.06999610/0.03499805 TV=0.13914334/0.07737756 gap=2.78e-05 fp16-ties=20/20
+n=6 h=2 anchor=0 scale=1000 W=6 KL=0.10497082/0.01749514 TV=0.21387032/0.04518753 gap=2.78e-05 fp16-ties=21/26
+n=6 h=2 anchor=1 scale=1000 W=5 KL=0.08747569/0.01749514 TV=0.16870960/0.04518753 gap=2.78e-05 fp16-ties=23/26
+n=6 h=5 anchor=0 scale=1000 W=9 KL=0.07874999/0.00875000 TV=0.18463883/0.03249212 gap=2.78e-05 fp16-ties=22/30
+N=4096 simulated table calls {'whole': 221184, 'cache': 65536, 'replay': 98304} per-word masks=16 replay=[0.0793256, 0.0085919, 0.0092193, 0.0043857] truth=0.0787500
+W*max=0.0829736 sum=0.0793256 UCB(max, sum, path, special)=1.96776, 1.51087, 0.23839, 0.10584
+n=6 h=5 anchor=1 scale=1000 W=8 KL=0.06999999/0.00875000 TV=0.15214670/0.02259401 gap=2.78e-05 fp16-ties=24/30
+n=6 h=5 anchor=0 scale=50 W=9 KL=0.07312112/0.00812457 TV=0.17851986/0.03117743 gap=0.000556 fp16-ties=0/30
+Unequal tests: 8 scores, sum=0.03937499, adaptive=0.03937499
+Balanced routing n=16..24 passed.
+n=22 W=121 F=8 min=16/2048 KL lower bound=0.1320791
