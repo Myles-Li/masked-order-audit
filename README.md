@@ -2,18 +2,22 @@
 
 A generator has filled positions 1, 2 and 4. Can it skip the blank at 3 and fill 5? That small change in the rules changes how many fixed orders you need to test.
 
-**At 22 binary positions, the answer jumps from 3 to 121.** We fix the first draw at position 1, use one shared table and compare the final output distribution with a strictly positive external reference P. Each test returns one exact forward KL score for a complete order.
+**At 22 binary positions, allowing that skip raises the minimum from 3 to 121 fixed orders.** We fix the first draw at position 1, use one shared table and compare the final output distribution with a strictly positive external reference P. Each test returns one exact forward KL score for a complete order.
 
-| Choices after the first draw | Worst-case KL factor | Minimum score tests | Runs with all predictions | Distinct masks |
+| Choices after the first draw | Worst-case KL factor | Minimum score tests | Runs saving every prediction | Distinct masks |
 | --- | ---: | ---: | ---: | ---: |
-| First blank or its physical right neighbor if blank | 3 | 3 | 2 | 42 |
-| First blank or the second blank, however far away | 121 | 121 | 21 | 232 |
+| A. First blank or its physical right neighbor if blank | 3 | 3 | 2 | 42 |
+| B. First blank or the second blank, however far away | 121 | 121 | 21 | 232 |
 
-The factor compares the adaptive loss with the **largest loss over all fixed permutations**. Each minimum list certifies every allowed deterministic policy by the sum of the listed scores. The last two columns use a different interface that saves predictions for every blank at each mask. To check **one known policy**, direct replay needs just 22 calls per word. These counts exclude reference inference.
+We measure how far the generated words deviate from the reference using forward KL, D(P ‖ Q). Larger values mean greater deviation. A policy can take different paths on different words and encounter errors that no single fixed order sees together.
+
+The factor compares the adaptive loss with the **largest loss over all fixed permutations**, including orders starting elsewhere. Each minimum list certifies every allowed deterministic policy by the sum of the listed scores. The last two columns use a different interface that saves predictions for every blank at each mask. To check **one known policy**, direct replay needs just 22 calls per word. These counts exclude reference inference.
 
 [Paper](paper.pdf) · [Test generator](audit.py) · [22-bit example](example22.py) · [Lean results and limits](FORMAL.md) · [Licenses](#attribution-and-licenses)
 
-[Order Stability in Masked Generation](https://openreview.net/forum?id=HlLfzdx4Qe) established a general adaptive separation and a replay formula. Here we give sharp factors and matching minimum test lists for a restricted family. Even a decoder that always chooses the strictly more confident legal position can attain both factors above with probabilities between 1/4 and 3/4. The examples use constructed tables. **This is a theoretical study with partial Lean verification.** We have no trained-model speed or quality results.
+[Order Stability in Masked Generation](https://openreview.net/forum?id=HlLfzdx4Qe) established a general adaptive separation and a replay formula. Here we give sharp factors and matching minimum test lists for a restricted family. Even a decoder that always chooses the strictly more confident legal position can attain both factors above with probabilities between 1/4 and 3/4. The paper gives constructed examples and has [partial Lean verification](FORMAL.md).
+
+**[Eight-bit experiment in v1.1.0](experiment/README.md).** We trained three small networks on the same synthetic distribution. For all three, even the worst adaptive loss under either rule stayed below the largest loss over all fixed permutations. Restricting fixed orders to the same legal moves changed the comparison. In one of six cases, choosing the more confident blank gave 2.34% more loss than the worst legal fixed order. The other five fell below it. Run `python -B experiment/replay.py` to check all six cases on CPU with the saved predictions. The [paper](paper.pdf) remains at v1.0.
 
 ## Reproduce the headline numbers
 
@@ -43,10 +47,10 @@ python -B audit.py 22 21 --counts
 python -B audit.py 22 21 --anchor --masks
 ```
 
-The five-position command above emits 12345, 13254 and 12435 as one-based arrays. Evaluate forward KL from P to the complete output law on each order and add the three numbers. Even a policy chosen after inspecting the table obeys this bound. With positive probabilities and no fixed floor, each vector of scores can attain its sum. Section 9 addresses the case of a fixed floor.
+The command `python -B audit.py 5 1` emits 12345, 13254 and 12435 as one-based arrays. Evaluate forward KL from P to the complete output law on each order and add the three numbers. Even a policy chosen after inspecting the table obeys this bound. With positive probabilities and no fixed floor, each vector of scores can attain its sum. Section 9 addresses the case of a fixed floor.
 
 * Arguments are length n and maximum distance h to the second blank. Use h = 1 for physical adjacency, h = n for unrestricted second blank, and h = 0 for straight decoding.
-* The seed is position 1. Each choice sees only the revealed positions and their values and precedes the next draw. No remasking, joint batches, secret history or advance knowledge of the next bit.
+* The first draw is at position 1. Each choice sees only the revealed positions and their values and precedes the next draw. No remasking, joint batches, secret history or advance knowledge of the next bit.
 * For n ≥ 2 let D = min(h + 1, n − 1). The external-reference factor is the sum of min(d, n − d) for d from 1 to D. It is 1 at n = 1. Use `--anchor` only when P equals the table's own left-to-right law. This subtracts one from the factor and score count. At length 22 with the second blank allowed, it gives 120 score tests or 20 all-position runs covering 230 relevant masks.
 * `--masks` changes the interface. Keep every position's prediction at each mask on the **same reference word**, including predictions for actions the path does not take. These runs provide the rows to reconstruct the scores. Their whole-order scores alone do not carry the guarantee. `relevant_masks` excludes known zero-cost masks. `--counts` suppresses list output.
 
@@ -80,7 +84,7 @@ python -B -c "import typst; typst.compile('paper.typ', output='rebuilt.pdf', ign
 
 ## Attribution and licenses
 
-* Original programs, Lean source and build configuration (`*.py`, `Audit.lean`, `lean-toolchain`, `lakefile.toml`, `.gitattributes`) are offered under the [MIT License](LICENSE-MIT). Retain that notice with copies or substantial portions.
-* Original paper text, typesetting source, tables and explanatory writing (`paper.pdf`, `paper.typ`, `README.md`, `FORMAL.md` and original text in `results.txt`) are offered under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). For attribution use *Optimal Fixed-Order Audits for Adaptive Masked Generation*, version 1.0, [original paper](paper.pdf), with the [source link](https://github.com/Myles-Li/masked-order-audit), license link, existing notices and an indication of changes. The [versioned repository](https://github.com/Myles-Li/masked-order-audit/tree/v1.0.1) contains artifact v1.0.1 and the unchanged paper v1.0.
-* Each grant applies only to original material to the extent the contributors hold rights. Factual outputs and checksums are supplied for verification. External papers, mathematical results credited in the note, tool output, libraries and fonts retain their own terms. No external models, weights, datasets, paper copies or dependency source trees are bundled. The PDF embeds subsets of Libertinus Serif and New Computer Modern Math under their original font licenses. See the [Typst assets notices](https://github.com/typst/typst-assets/blob/main/NOTICE) for the SIL Open Font License and GUST Font License. External tools include [Python](https://docs.python.org/3/license.html), [Typst](https://github.com/typst/typst), [Lean](https://github.com/leanprover/lean4) and [Mathlib](https://github.com/leanprover-community/mathlib4).
-* OpenAI Codex assisted in the proof development, manuscript and software. See the disclosure and references in the note. This is an internally checked research artifact.
+* Original programs (including code snippets), Lean source and build configuration (all `*.py` files including those under `experiment/`, `Audit.lean`, `lean-toolchain`, `lakefile.toml`, `.gitattributes`) are offered under the [MIT License](LICENSE-MIT). Retain that notice with copies or substantial portions.
+* Original paper text, typesetting source, tables and explanatory writing (`paper.pdf`, `paper.typ`, both README files, `FORMAL.md` and original text in `results.txt`) are offered under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). For attribution use *Optimal Fixed-Order Audits for Adaptive Masked Generation*, with the [project link](https://github.com/Myles-Li/masked-order-audit), applicable version ([artifact v1.1.0](https://github.com/Myles-Li/masked-order-audit/tree/v1.1.0) or [paper v1.0](paper.pdf)), license link, existing notices and an indication of changes. The same CC BY 4.0 terms cover original contributions to the arrangement and presentation of `experiment/scores.json` and `experiment/logits.csv.gz` to the extent copyright applies.
+* Each grant applies only to original material to the extent the contributors hold rights. Factual outputs and checksums are supplied for verification. External papers, mathematical results credited in the note, tool output, libraries and fonts retain their own terms. No external models, weights, datasets, paper copies or dependency source trees are bundled. The PDF embeds subsets of Libertinus Serif and New Computer Modern Math under their original font licenses. See the [Typst assets notices](https://github.com/typst/typst-assets/blob/main/NOTICE) for the SIL Open Font License and GUST Font License. External tools include [Python](https://docs.python.org/3/license.html), [PyTorch](https://github.com/pytorch/pytorch/blob/main/LICENSE), [Typst](https://github.com/typst/typst), [Lean](https://github.com/leanprover/lean4) and [Mathlib](https://github.com/leanprover-community/mathlib4).
+* OpenAI Codex assisted in the proof development, manuscript, software and experimental checks. See the disclosure and references in the note. This is an internally checked research artifact.
