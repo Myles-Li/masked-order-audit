@@ -80,6 +80,10 @@ With Python package `typst==0.15.2` (embedded compiler 0.15.1) the following reb
 python -B -c "import typst; typst.compile('paper.typ', output='rebuilt.pdf', ignore_system_fonts=True)"
 ```
 
+## Lean proofs
+
+> *I need someone to Lean on*
+
 [Audit.lean](Audit.lean) proves the block construction, lower-bound obstruction and output KL results under explicit structural hypotheses. Connecting the raw decoder to all of those hypotheses is still a paper proof. [FORMAL.md](FORMAL.md) distinguishes that core gap from the additional probabilistic and sampling arguments. It includes a one-command check of all 72 axiom lists after the dependencies are available. [SHA256SUMS](SHA256SUMS) records the package contents except for the checksum file itself. Check it before creating build outputs, for example with `sha256sum -c SHA256SUMS` or the included `python -B check_files.py`.
 
 ## Attribution and licenses
